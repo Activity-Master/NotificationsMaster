@@ -13,6 +13,7 @@ open module activity.master.notification.tests {
 	requires org.junit.jupiter.api;
 	requires org.testcontainers;
 	requires io.vertx.sql.client.pg;
+	requires io.vertx.core;
 	requires jakarta.ws.rs;
 
 	provides IGuiceModule with com.guicedee.activitymaster.notifications.test.PostgreSQLTestDBModule;

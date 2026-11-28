@@ -1,0 +1,40 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.notifications.NotificationApi",
+      "methods": [{"name": "<init>", "parameterTypes": [
+        "com.guicedee.activitymaster.notifications.NotificationIdentityProvider",
+        "com.guicedee.activitymaster.notifications.INotificationService",
+        "com.guicedee.activitymaster.notifications.channels.NotificationDispatcher"
+      ]}]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.NotificationService",
+      "methods": [{"name": "<init>", "parameterTypes": []}],
+      "fields": [{"name": "flags"}, {"name": "security"}, {"name": "resources"}, {"name": "plugins"}]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.channels.NotificationDispatcher",
+      "methods": [{"name": "<init>", "parameterTypes": []}],
+      "fields": [{"name": "service"}]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.channels.EventBusNotificationChannel",
+      "methods": [{"name": "<init>", "parameterTypes": []}],
+      "fields": [{"name": "transport"}]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.channels.WebhookNotificationChannel",
+      "methods": [{"name": "<init>", "parameterTypes": []}],
+      "fields": [{"name": "transport"}]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.NotificationIdentityProvider$Deny",
+      "methods": [{"name": "<init>", "parameterTypes": []}]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.channels.INotificationTransport$None",
+      "methods": [{"name": "<init>", "parameterTypes": []}]
+    }
+  ]
+}

@@ -213,7 +213,7 @@ needs Docker.
 ## GraphQL
 
 `NotificationGraphQLSchemaProvider` contributes typed operations to the host's
-GuicedEE GraphQL endpoint, normally `/graphql`. JPMS and `META-INF/services`
+Guiced GraphQL endpoint, normally `/graphql`. JPMS and `META-INF/services`
 register it when `notification-master` is installed. It delegates every operation
 to `NotificationApi`; the host must bind `NotificationIdentityProvider` to the
 verified caller. The adapter subscribes within the server's HTTP call scope and

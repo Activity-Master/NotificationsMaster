@@ -22,70 +22,59 @@ import lombok.extern.log4j.Log4j2;
  * recipient's mail client.
  */
 @Log4j2
-final class MailDelivery
-{
-	private MailDelivery()
-	{
-	}
+final class MailDelivery {
+    private MailDelivery() {}
 
-	static Uni<NotificationDispatch.Outcome> deliver(NotificationDispatch dispatch)
-	{
-		IMailNotificationTransport transport = IGuiceContext.get(IMailNotificationTransport.class);
-		return transport.mail(dispatch.enterpriseId(), dispatch.recipientId())
-		                .chain(target -> {
-			                if (target.isEmpty())
-			                {
-				                return Uni.createFrom()
-				                          .item(NotificationDispatch.Outcome.skipped("No mail target configured"));
-			                }
-			                return send(target.get(), dispatch);
-		                })
-		                .onFailure()
-		                .recoverWithItem(failure -> NotificationDispatch.Outcome.failed(reason(failure)));
-	}
+    static Uni<NotificationDispatch.Outcome> deliver(NotificationDispatch dispatch) {
+        IMailNotificationTransport transport = IGuiceContext.get(IMailNotificationTransport.class);
+        return transport
+                .mail(dispatch.enterpriseId(), dispatch.recipientId())
+                .chain(target -> {
+                    if (target.isEmpty()) {
+                        return Uni.createFrom().item(NotificationDispatch.Outcome.skipped("No mail target configured"));
+                    }
+                    return send(target.get(), dispatch);
+                })
+                .onFailure()
+                .recoverWithItem(failure -> NotificationDispatch.Outcome.failed(reason(failure)));
+    }
 
-	private static Uni<NotificationDispatch.Outcome> send(IMailNotificationTransport.MailTarget destination,
-	                                                      NotificationDispatch dispatch)
-	{
-		MailMessage message = new MailMessage();
-		if (destination.fromName() == null || destination.fromName()
-		                                                 .isBlank())
-		{
-			message.from(destination.fromAddress());
-		}
-		else
-		{
-			message.from(destination.fromName(), destination.fromAddress());
-		}
-		message.addTo(destination.toAddress());
-		message.setSubject(dispatch.subject());
-		message.setTextBody(dispatch.body());
+    private static Uni<NotificationDispatch.Outcome> send(
+            IMailNotificationTransport.MailTarget destination, NotificationDispatch dispatch) {
+        MailMessage message = new MailMessage();
+        if (destination.fromName() == null || destination.fromName().isBlank()) {
+            message.from(destination.fromAddress());
+        } else {
+            message.from(destination.fromName(), destination.fromAddress());
+        }
+        message.addTo(destination.toAddress());
+        message.setSubject(dispatch.subject());
+        message.setTextBody(dispatch.body());
 
-		return transport().send(destination.server(), message)
-		                  .map(id -> NotificationDispatch.Outcome.sent("Accepted by SMTP as " + id))
-		                  .onFailure()
-		                  .recoverWithItem(failure -> {
-			                  log.warn("Notification {} mail delivery failed for {}: {}", dispatch.notificationId(),
-					                  dispatch.recipientId(), failure.getMessage());
-			                  return NotificationDispatch.Outcome.failed(reason(failure));
-		                  });
-	}
+        return transport()
+                .send(destination.server(), message)
+                .map(id -> NotificationDispatch.Outcome.sent("Accepted by SMTP as " + id))
+                .onFailure()
+                .recoverWithItem(failure -> {
+                    log.warn(
+                            "Notification {} mail delivery failed for {}: {}",
+                            dispatch.notificationId(),
+                            dispatch.recipientId(),
+                            failure.getMessage());
+                    return NotificationDispatch.Outcome.failed(reason(failure));
+                });
+    }
 
-	private static IMailTransportService<?> transport()
-	{
-		return IGuiceContext.get(Key.get(new TypeLiteral<IMailTransportService<?>>()
-		{
-		}));
-	}
+    private static IMailTransportService<?> transport() {
+        return IGuiceContext.get(Key.get(new TypeLiteral<IMailTransportService<?>>() {}));
+    }
 
-	/**
-	 * Delivery detail is stored and later shown through the audit endpoint, so it carries the failure
-	 * class and message only — never a stack trace, a credential or a full address.
-	 */
-	private static String reason(Throwable failure)
-	{
-		String message = failure.getMessage();
-		return failure.getClass()
-		              .getSimpleName() + (message == null ? "" : ": " + message);
-	}
+    /**
+     * Delivery detail is stored and later shown through the audit endpoint, so it carries the failure
+     * class and message only — never a stack trace, a credential or a full address.
+     */
+    private static String reason(Throwable failure) {
+        String message = failure.getMessage();
+        return failure.getClass().getSimpleName() + (message == null ? "" : ": " + message);
+    }
 }

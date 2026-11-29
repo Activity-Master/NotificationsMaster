@@ -16,46 +16,38 @@ import lombok.extern.log4j.Log4j2;
  * {@code SKIPPED} instead of breaking the channel sweep.
  */
 @Log4j2
-public class MailNotificationChannel implements INotificationChannel<MailNotificationChannel>
-{
-	/** Whether Mail Master is on the module path and readable from here. */
-	public static final boolean AVAILABLE = probe();
+public class MailNotificationChannel implements INotificationChannel<MailNotificationChannel> {
+    /** Whether Mail Master is on the module path and readable from here. */
+    public static final boolean AVAILABLE = probe();
 
-	@Override
-	public Channel channel()
-	{
-		return Channel.MAIL;
-	}
+    @Override
+    public Channel channel() {
+        return Channel.MAIL;
+    }
 
-	@Override
-	public Integer sortOrder()
-	{
-		return 100;
-	}
+    @Override
+    public Integer sortOrder() {
+        return 100;
+    }
 
-	@Override
-	public Uni<NotificationDispatch.Outcome> deliver(NotificationDispatch dispatch)
-	{
-		if (!AVAILABLE)
-		{
-			return Uni.createFrom()
-			          .item(NotificationDispatch.Outcome.skipped("Mail Master is not installed"));
-		}
-		return MailDelivery.deliver(dispatch);
-	}
+    @Override
+    public Uni<NotificationDispatch.Outcome> deliver(NotificationDispatch dispatch) {
+        if (!AVAILABLE) {
+            return Uni.createFrom().item(NotificationDispatch.Outcome.skipped("Mail Master is not installed"));
+        }
+        return MailDelivery.deliver(dispatch);
+    }
 
-	private static boolean probe()
-	{
-		try
-		{
-			Class.forName("com.guicedee.activitymaster.mail.services.IMailTransportService", false,
-					MailNotificationChannel.class.getClassLoader());
-			return true;
-		}
-		catch (Throwable absent)
-		{
-			log.info("🔔 Mail Master is not installed; the notification mail channel will skip every dispatch");
-			return false;
-		}
-	}
+    private static boolean probe() {
+        try {
+            Class.forName(
+                    "com.guicedee.activitymaster.mail.services.IMailTransportService",
+                    false,
+                    MailNotificationChannel.class.getClassLoader());
+            return true;
+        } catch (Throwable absent) {
+            log.info("🔔 Mail Master is not installed; the notification mail channel will skip every dispatch");
+            return false;
+        }
+    }
 }

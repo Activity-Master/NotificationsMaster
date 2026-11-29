@@ -13,11 +13,21 @@ import java.util.Map;
 import static com.guicedee.activitymaster.fsdm.graphql.ActivityMasterGraphQLAdapter.*;
 
 /** Recipient GraphQL surface; publishing and delivery audit grants stay in NotificationApi. */
-public final class NotificationGraphQLSchemaProvider implements IGraphQLSchemaProvider<NotificationGraphQLSchemaProvider> {
+public final class NotificationGraphQLSchemaProvider
+        implements IGraphQLSchemaProvider<NotificationGraphQLSchemaProvider> {
     private final NotificationApi suppliedApi;
-    public NotificationGraphQLSchemaProvider() { suppliedApi = null; }
-    public NotificationGraphQLSchemaProvider(NotificationApi api) { suppliedApi = api; }
-    private NotificationApi api() { return suppliedApi == null ? IGuiceContext.get(NotificationApi.class) : suppliedApi; }
+
+    public NotificationGraphQLSchemaProvider() {
+        suppliedApi = null;
+    }
+
+    public NotificationGraphQLSchemaProvider(NotificationApi api) {
+        suppliedApi = api;
+    }
+
+    private NotificationApi api() {
+        return suppliedApi == null ? IGuiceContext.get(NotificationApi.class) : suppliedApi;
+    }
 
     private static final String SDL = """
         scalar NotificationLong
@@ -56,31 +66,95 @@ public final class NotificationGraphQLSchemaProvider implements IGraphQLSchemaPr
         }
         """;
 
-    @Override public TypeDefinitionRegistry getTypeDefinitions() { return new SchemaParser().parse(SDL); }
-    @Override public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
-        return builder.scalar(NotificationLongScalar.create()).type("Query", q -> q
-                .dataFetcher("notification", fetch("Notification", e -> api().find(e.getArgument("enterprise"), id(e, "notificationId"))))
-                .dataFetcher("notifications", fetch("Notification", e -> {
-                    String state = e.getArgument("state");
-                    return api().list(e.getArgument("enterprise"), state == null ? null : State.valueOf(state),
-                            e.getArgument("category"), e.getArgument("offset"), e.getArgument("limit"));
-                }))
-                .dataFetcher("notificationCounts", fetch("Notification", e -> api().counts(e.getArgument("enterprise"))))
-                .dataFetcher("notificationDeliveries", fetch("Notification", e -> api().deliveries(e.getArgument("enterprise"), id(e, "notificationId"), e.getArgument("offset"), e.getArgument("limit")))))
-            .type("Mutation", m -> m
-                .dataFetcher("notificationPublish", fetch("Notification", e -> {
-                    Map<String, Object> input = e.getArgument("input");
-                    String severity = (String) input.get("severity");
-                    return api().publish(e.getArgument("enterprise"), new Publish((String) input.get("category"),
-                            severity == null ? null : Severity.valueOf(severity), (String) input.get("subject"),
-                            (String) input.get("body"), (String) input.get("data"), ids(strings(input, "recipients")),
-                            strings(input, "channels").stream().map(Channel::valueOf).toList()));
-                }))
-                .dataFetcher("notificationRead", fetch("Notification", e -> api().transition(e.getArgument("enterprise"), id(e, "notificationId"), State.READ)))
-                .dataFetcher("notificationDismiss", fetch("Notification", e -> api().transition(e.getArgument("enterprise"), id(e, "notificationId"), State.DISMISSED)))
-                .dataFetcher("notificationAcknowledge", fetch("Notification", e -> api().transition(e.getArgument("enterprise"), id(e, "notificationId"), State.ACKNOWLEDGED)))
-                .dataFetcher("notificationReadAll", fetch("Notification", e -> api().readAll(e.getArgument("enterprise"), e.getArgument("category")))));
+    @Override
+    public TypeDefinitionRegistry getTypeDefinitions() {
+        return new SchemaParser().parse(SDL);
     }
+
+    @Override
+    public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
+        return builder.scalar(NotificationLongScalar.create())
+                .type(
+                        "Query",
+                        q -> q.dataFetcher(
+                                        "notification",
+                                        fetch(
+                                                "Notification",
+                                                e -> api().find(e.getArgument("enterprise"), id(e, "notificationId"))))
+                                .dataFetcher("notifications", fetch("Notification", e -> {
+                                    String state = e.getArgument("state");
+                                    return api().list(
+                                                    e.getArgument("enterprise"),
+                                                    state == null ? null : State.valueOf(state),
+                                                    e.getArgument("category"),
+                                                    e.getArgument("offset"),
+                                                    e.getArgument("limit"));
+                                }))
+                                .dataFetcher(
+                                        "notificationCounts",
+                                        fetch("Notification", e -> api().counts(e.getArgument("enterprise"))))
+                                .dataFetcher(
+                                        "notificationDeliveries",
+                                        fetch(
+                                                "Notification",
+                                                e -> api().deliveries(
+                                                                e.getArgument("enterprise"),
+                                                                id(e, "notificationId"),
+                                                                e.getArgument("offset"),
+                                                                e.getArgument("limit")))))
+                .type(
+                        "Mutation",
+                        m -> m.dataFetcher("notificationPublish", fetch("Notification", e -> {
+                                    Map<String, Object> input = e.getArgument("input");
+                                    String severity = (String) input.get("severity");
+                                    return api().publish(
+                                                    e.getArgument("enterprise"),
+                                                    new Publish(
+                                                            (String) input.get("category"),
+                                                            severity == null ? null : Severity.valueOf(severity),
+                                                            (String) input.get("subject"),
+                                                            (String) input.get("body"),
+                                                            (String) input.get("data"),
+                                                            ids(strings(input, "recipients")),
+                                                            strings(input, "channels").stream()
+                                                                    .map(Channel::valueOf)
+                                                                    .toList()));
+                                }))
+                                .dataFetcher(
+                                        "notificationRead",
+                                        fetch(
+                                                "Notification",
+                                                e -> api().transition(
+                                                                e.getArgument("enterprise"),
+                                                                id(e, "notificationId"),
+                                                                State.READ)))
+                                .dataFetcher(
+                                        "notificationDismiss",
+                                        fetch(
+                                                "Notification",
+                                                e -> api().transition(
+                                                                e.getArgument("enterprise"),
+                                                                id(e, "notificationId"),
+                                                                State.DISMISSED)))
+                                .dataFetcher(
+                                        "notificationAcknowledge",
+                                        fetch(
+                                                "Notification",
+                                                e -> api().transition(
+                                                                e.getArgument("enterprise"),
+                                                                id(e, "notificationId"),
+                                                                State.ACKNOWLEDGED)))
+                                .dataFetcher(
+                                        "notificationReadAll",
+                                        fetch(
+                                                "Notification",
+                                                e -> api().readAll(
+                                                                e.getArgument("enterprise"),
+                                                                e.getArgument("category")))));
+    }
+
     @SuppressWarnings("unchecked")
-    private static List<String> strings(Map<String, Object> input, String key) { return (List<String>) input.get(key); }
+    private static List<String> strings(Map<String, Object> input, String key) {
+        return (List<String>) input.get(key);
+    }
 }

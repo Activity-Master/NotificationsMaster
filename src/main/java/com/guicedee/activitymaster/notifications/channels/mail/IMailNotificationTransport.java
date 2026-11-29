@@ -18,35 +18,28 @@ import java.util.UUID;
  * who gets mailed or which relay is used.
  */
 @ImplementedBy(IMailNotificationTransport.None.class)
-public interface IMailNotificationTransport
-{
-	/**
-	 * A resolved email destination.
-	 *
-	 * @param server      the SMTP server to send through
-	 * @param fromAddress the envelope sender
-	 * @param fromName    the sender display name, or {@code null}
-	 * @param toAddress   the recipient address
-	 */
-	record MailTarget(MailServer<?> server, String fromAddress, String fromName, String toAddress)
-	{
-	}
+public interface IMailNotificationTransport {
+    /**
+     * A resolved email destination.
+     *
+     * @param server      the SMTP server to send through
+     * @param fromAddress the envelope sender
+     * @param fromName    the sender display name, or {@code null}
+     * @param toAddress   the recipient address
+     */
+    record MailTarget(MailServer<?> server, String fromAddress, String fromName, String toAddress) {}
 
-	/**
-	 * Resolves the email destination for a recipient.
-	 *
-	 * @param enterpriseId the enterprise
-	 * @param recipientId  the addressed party
-	 * @return the destination, or empty to skip the mail channel for this recipient
-	 */
-	default Uni<Optional<MailTarget>> mail(UUID enterpriseId, UUID recipientId)
-	{
-		return Uni.createFrom()
-		          .item(Optional.empty());
-	}
+    /**
+     * Resolves the email destination for a recipient.
+     *
+     * @param enterpriseId the enterprise
+     * @param recipientId  the addressed party
+     * @return the destination, or empty to skip the mail channel for this recipient
+     */
+    default Uni<Optional<MailTarget>> mail(UUID enterpriseId, UUID recipientId) {
+        return Uni.createFrom().item(Optional.empty());
+    }
 
-	/** The fail-quiet default: no email destinations. */
-	final class None implements IMailNotificationTransport
-	{
-	}
+    /** The fail-quiet default: no email destinations. */
+    final class None implements IMailNotificationTransport {}
 }

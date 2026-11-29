@@ -25,50 +25,52 @@ import java.util.UUID;
  * @param data           the structured payload as JSON text, or {@code null}
  * @param createdAt      when the notification was published
  */
-public record NotificationDispatch(UUID enterpriseId, String enterpriseName, UUID notificationId, UUID recipientId,
-                                   String category, Severity severity, String subject, String body, String data,
-                                   OffsetDateTime createdAt)
-{
-	public NotificationDispatch
-	{
-		Objects.requireNonNull(enterpriseId, "enterpriseId");
-		Objects.requireNonNull(notificationId, "notificationId");
-		Objects.requireNonNull(recipientId, "recipientId");
-	}
+public record NotificationDispatch(
+        UUID enterpriseId,
+        String enterpriseName,
+        UUID notificationId,
+        UUID recipientId,
+        String category,
+        Severity severity,
+        String subject,
+        String body,
+        String data,
+        OffsetDateTime createdAt) {
+    public NotificationDispatch {
+        Objects.requireNonNull(enterpriseId, "enterpriseId");
+        Objects.requireNonNull(notificationId, "notificationId");
+        Objects.requireNonNull(recipientId, "recipientId");
+    }
 
-	/**
-	 * The outcome of one delivery attempt.
-	 *
-	 * @param result the outcome
-	 * @param detail a short, non-sensitive explanation recorded against the attempt
-	 */
-	public record Outcome(DeliveryResult result, String detail)
-	{
-		/**
-		 * @param detail what was delivered, or where
-		 * @return a successful outcome
-		 */
-		public static Outcome sent(String detail)
-		{
-			return new Outcome(DeliveryResult.SENT, detail);
-		}
+    /**
+     * The outcome of one delivery attempt.
+     *
+     * @param result the outcome
+     * @param detail a short, non-sensitive explanation recorded against the attempt
+     */
+    public record Outcome(DeliveryResult result, String detail) {
+        /**
+         * @param detail what was delivered, or where
+         * @return a successful outcome
+         */
+        public static Outcome sent(String detail) {
+            return new Outcome(DeliveryResult.SENT, detail);
+        }
 
-		/**
-		 * @param detail why the channel had nothing to do
-		 * @return a skipped outcome
-		 */
-		public static Outcome skipped(String detail)
-		{
-			return new Outcome(DeliveryResult.SKIPPED, detail);
-		}
+        /**
+         * @param detail why the channel had nothing to do
+         * @return a skipped outcome
+         */
+        public static Outcome skipped(String detail) {
+            return new Outcome(DeliveryResult.SKIPPED, detail);
+        }
 
-		/**
-		 * @param detail why the attempt failed
-		 * @return a failed outcome
-		 */
-		public static Outcome failed(String detail)
-		{
-			return new Outcome(DeliveryResult.FAILED, detail);
-		}
-	}
+        /**
+         * @param detail why the attempt failed
+         * @return a failed outcome
+         */
+        public static Outcome failed(String detail) {
+            return new Outcome(DeliveryResult.FAILED, detail);
+        }
+    }
 }

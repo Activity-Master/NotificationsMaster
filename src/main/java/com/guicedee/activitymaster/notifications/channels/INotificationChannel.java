@@ -17,18 +17,17 @@ import io.smallrye.mutiny.Uni;
  *
  * @param <J> the concrete implementation type
  */
-public interface INotificationChannel<J extends INotificationChannel<J>> extends IDefaultService<J>
-{
-	/**
-	 * @return the channel this implementation serves
-	 */
-	Channel channel();
+public interface INotificationChannel<J extends INotificationChannel<J>> extends IDefaultService<J> {
+    /**
+     * @return the channel this implementation serves
+     */
+    Channel channel();
 
-	/**
-	 * Delivers one notification to one recipient.
-	 *
-	 * @param dispatch the committed snapshot to deliver
-	 * @return the outcome; a failure on this {@code Uni} is recorded as {@code FAILED}
-	 */
-	Uni<NotificationDispatch.Outcome> deliver(NotificationDispatch dispatch);
+    /**
+     * Delivers one notification to one recipient.
+     *
+     * @param dispatch the committed snapshot to deliver
+     * @return the outcome; a failure on this {@code Uni} is recorded as {@code FAILED}
+     */
+    Uni<NotificationDispatch.Outcome> deliver(NotificationDispatch dispatch);
 }

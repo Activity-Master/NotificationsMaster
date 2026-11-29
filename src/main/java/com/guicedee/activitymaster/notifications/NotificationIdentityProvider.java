@@ -10,21 +10,17 @@ import io.smallrye.mutiny.Uni;
  * notification API that answers 401 rather than one that trusts a request body.
  */
 @ImplementedBy(NotificationIdentityProvider.Deny.class)
-public interface NotificationIdentityProvider
-{
-	/**
-	 * @return the verified identity for the current call
-	 */
-	Uni<NotificationIdentity> current();
+public interface NotificationIdentityProvider {
+    /**
+     * @return the verified identity for the current call
+     */
+    Uni<NotificationIdentity> current();
 
-	/** The fail-closed default. */
-	final class Deny implements NotificationIdentityProvider
-	{
-		@Override
-		public Uni<NotificationIdentity> current()
-		{
-			return Uni.createFrom()
-			          .failure(new SecurityException("Authenticated notification identity required"));
-		}
-	}
+    /** The fail-closed default. */
+    final class Deny implements NotificationIdentityProvider {
+        @Override
+        public Uni<NotificationIdentity> current() {
+            return Uni.createFrom().failure(new SecurityException("Authenticated notification identity required"));
+        }
+    }
 }

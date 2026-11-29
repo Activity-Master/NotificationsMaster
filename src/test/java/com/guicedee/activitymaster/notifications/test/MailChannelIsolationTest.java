@@ -32,56 +32,56 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * in the bytes proves the class can never trigger loading a Mail Master type. If someone later
  * inlines the delivery code back into the channel, this fails.
  */
-class MailChannelIsolationTest
-{
-	private static final String MAIL_INTERNAL_NAME = "com/guicedee/activitymaster/mail";
+class MailChannelIsolationTest {
+    private static final String MAIL_INTERNAL_NAME = "com/guicedee/activitymaster/mail";
 
-	@Test
-	@DisplayName("Nothing loaded without Mail Master mentions a Mail Master type")
-	void optionalDependencyIsIsolated() throws IOException
-	{
-		for (Class<?> type : new Class<?>[]{MailNotificationChannel.class, INotificationChannel.class,
-				INotificationTransport.class, NotificationDispatch.class, NotificationDispatcher.class,
-				WebhookNotificationChannel.class})
-		{
-			assertFalse(referencesMail(type),
-					type.getName() + " references a Mail Master type, so it cannot load without Mail Master");
-		}
-	}
+    @Test
+    @DisplayName("Nothing loaded without Mail Master mentions a Mail Master type")
+    void optionalDependencyIsIsolated() throws IOException {
+        for (Class<?> type : new Class<?>[] {
+            MailNotificationChannel.class,
+            INotificationChannel.class,
+            INotificationTransport.class,
+            NotificationDispatch.class,
+            NotificationDispatcher.class,
+            WebhookNotificationChannel.class
+        }) {
+            assertFalse(
+                    referencesMail(type),
+                    type.getName() + " references a Mail Master type, so it cannot load without Mail Master");
+        }
+    }
 
-	@Test
-	@DisplayName("The delegate that does mention Mail Master is a separate class")
-	void mailWorkLivesBehindItsOwnClass() throws Exception
-	{
-		Class<?> delivery = Class.forName("com.guicedee.activitymaster.notifications.channels.mail.MailDelivery");
-		assertTrue(referencesMail(delivery),
-				"MailDelivery is meant to be the one class holding the Mail Master references");
-		// It is only reachable through the guarded channel, never registered as a channel itself.
-		assertFalse(INotificationChannel.class.isAssignableFrom(delivery));
-	}
+    @Test
+    @DisplayName("The delegate that does mention Mail Master is a separate class")
+    void mailWorkLivesBehindItsOwnClass() throws Exception {
+        Class<?> delivery = Class.forName("com.guicedee.activitymaster.notifications.channels.mail.MailDelivery");
+        assertTrue(
+                referencesMail(delivery),
+                "MailDelivery is meant to be the one class holding the Mail Master references");
+        // It is only reachable through the guarded channel, never registered as a channel itself.
+        assertFalse(INotificationChannel.class.isAssignableFrom(delivery));
+    }
 
-	@Test
-	@DisplayName("The mail channel still declares itself, so it can report SKIPPED rather than vanish")
-	void channelStillAdvertisesItself()
-	{
-		MailNotificationChannel channel = new MailNotificationChannel();
-		assertEquals(Channel.MAIL, channel.channel());
-		assertNotNull(channel.sortOrder());
-		// Mail Master is on the test module path, so the probe must find it here.
-		assertTrue(MailNotificationChannel.AVAILABLE,
-				"Mail Master is a test dependency, so the availability probe should succeed");
-	}
+    @Test
+    @DisplayName("The mail channel still declares itself, so it can report SKIPPED rather than vanish")
+    void channelStillAdvertisesItself() {
+        MailNotificationChannel channel = new MailNotificationChannel();
+        assertEquals(Channel.MAIL, channel.channel());
+        assertNotNull(channel.sortOrder());
+        // Mail Master is on the test module path, so the probe must find it here.
+        assertTrue(
+                MailNotificationChannel.AVAILABLE,
+                "Mail Master is a test dependency, so the availability probe should succeed");
+    }
 
-	private static boolean referencesMail(Class<?> type) throws IOException
-	{
-		String resource = "/" + type.getName()
-		                            .replace('.', '/') + ".class";
-		try (InputStream stream = type.getResourceAsStream(resource))
-		{
-			assertNotNull(stream, "Cannot read the class file for " + type.getName());
-			// ISO-8859-1 maps every byte to one char, so the scan is a faithful byte search.
-			String bytes = new String(stream.readAllBytes(), StandardCharsets.ISO_8859_1);
-			return bytes.contains(MAIL_INTERNAL_NAME);
-		}
-	}
+    private static boolean referencesMail(Class<?> type) throws IOException {
+        String resource = "/" + type.getName().replace('.', '/') + ".class";
+        try (InputStream stream = type.getResourceAsStream(resource)) {
+            assertNotNull(stream, "Cannot read the class file for " + type.getName());
+            // ISO-8859-1 maps every byte to one char, so the scan is a faithful byte search.
+            String bytes = new String(stream.readAllBytes(), StandardCharsets.ISO_8859_1);
+            return bytes.contains(MAIL_INTERNAL_NAME);
+        }
+    }
 }

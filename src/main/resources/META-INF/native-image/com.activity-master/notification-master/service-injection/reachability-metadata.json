@@ -1,0 +1,36 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.notifications.NotificationInstall",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.NotificationSystem",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "systems"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.notifications.graphql.NotificationGraphQLSchemaProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    }
+  ]
+}

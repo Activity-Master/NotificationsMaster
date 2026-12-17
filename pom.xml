@@ -20,7 +20,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>guiced.net</groupId>
+            <groupId>com.guicedee</groupId>
             <artifactId>graphql</artifactId>
         </dependency>
 
@@ -45,7 +45,7 @@
         </dependency>
 
         <dependency>
-            <groupId>guiced.net.services</groupId>
+            <groupId>com.guicedee.services</groupId>
             <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
